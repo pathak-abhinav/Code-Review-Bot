@@ -33,7 +33,7 @@ const worker = new Worker<ReviewJobPayload>(
   },
   {
     connection,
-    concurrency: 2,
+    concurrency: config.workerConcurrency,
     lockDuration: config.jobTimeoutMs,
   },
 );

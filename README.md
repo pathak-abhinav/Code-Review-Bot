@@ -105,6 +105,7 @@ All configuration comes from environment variables (see `.env.example`):
 | `MAX_COMMENTS_PER_REVIEW` | `10` | Cap on inline comments per review |
 | `MAX_CHUNKS_PER_PR` | `50` | Cap on diff chunks sent to the LLM |
 | `LLM_CHUNK_CONCURRENCY` | `4` | Parallel LLM requests per review |
+| `WORKER_CONCURRENCY` | `2` | Review jobs one worker runs in parallel |
 
 ## Review rules
 
