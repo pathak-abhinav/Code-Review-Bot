@@ -1,0 +1,6 @@
+# Terminates HTTPS and forwards to the webhook container.
+# With a real DOMAIN, Caddy gets a Let's Encrypt cert automatically (needs ports 80 and 443 open).
+# Without one it serves https://localhost with a self-signed cert, for local testing.
+{$DOMAIN:localhost} {
+	reverse_proxy webhook:3000
+}

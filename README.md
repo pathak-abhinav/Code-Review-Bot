@@ -105,6 +105,9 @@ All configuration comes from environment variables (see `.env.example`):
 | `MAX_COMMENTS_PER_REVIEW` | `10` | Cap on inline comments per review |
 | `MAX_CHUNKS_PER_PR` | `50` | Cap on diff chunks sent to the LLM |
 | `LLM_CHUNK_CONCURRENCY` | `4` | Parallel LLM requests per review |
+| `WORKER_CONCURRENCY` | `2` | Review jobs one worker runs in parallel |
+| `SEMGREP_JOBS` | CPU cores | Semgrep `--jobs` (parallel scan processes) |
+| `SEMGREP_MAX_MEMORY_MB` | `0` (no limit) | Semgrep `--max-memory` in MiB |
 
 ## Review rules
 

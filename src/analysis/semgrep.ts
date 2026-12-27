@@ -71,13 +71,24 @@ function mapSeverity(s?: string): Severity {
   return "medium";
 }
 
+export function buildSemgrepArgs(opts: {
+  jobs?: number;
+  maxMemoryMb: number;
+}): string[] {
+  const args = ["scan", "--json", "--quiet", "--config", "auto"];
+  if (opts.jobs && opts.jobs > 0) args.push("--jobs", String(opts.jobs));
+  if (opts.maxMemoryMb > 0) args.push("--max-memory", String(opts.maxMemoryMb));
+  args.push(".");
+  return args;
+}
+
 function execSemgrep(cwd: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(
-      config.semgrepPath,
-      ["scan", "--json", "--quiet", "--config", "auto", "."],
-      { cwd, env: process.env },
-    );
+    const args = buildSemgrepArgs({
+      jobs: config.semgrepJobs,
+      maxMemoryMb: config.semgrepMaxMemoryMb,
+    });
+    const child = spawn(config.semgrepPath, args, { cwd, env: process.env });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => {

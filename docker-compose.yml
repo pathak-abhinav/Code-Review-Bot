@@ -4,10 +4,11 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: reviewbot
-      POSTGRES_PASSWORD: reviewbot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: reviewbot
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    mem_limit: 150m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U reviewbot -d reviewbot"]
       interval: 5s
@@ -17,6 +18,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    # Append-only file: queued jobs survive a container restart
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    mem_limit: 64m
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -33,13 +39,16 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
-    ports:
-      - "3000:3000"
+    # Only reachable inside the compose network; Caddy is the public entry point
+    expose:
+      - "3000"
+    mem_limit: 150m
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://reviewbot:reviewbot@postgres:5432/reviewbot
+      DATABASE_URL: postgresql://reviewbot:${POSTGRES_PASSWORD}@postgres:5432/reviewbot
       REDIS_URL: redis://redis:6379
       PORT: "3000"
+      NODE_OPTIONS: --max-old-space-size=128
     depends_on:
       postgres:
         condition: service_healthy
@@ -56,15 +65,40 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+    # Semgrep runs as a child process inside this container, so it counts toward the cap
+    mem_limit: 500m
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://reviewbot:reviewbot@postgres:5432/reviewbot
+      DATABASE_URL: postgresql://reviewbot:${POSTGRES_PASSWORD}@postgres:5432/reviewbot
       REDIS_URL: redis://redis:6379
+      NODE_OPTIONS: --max-old-space-size=192
+      # The image's pinned semgrep; overrides any host path in .env
+      SEMGREP_PATH: semgrep
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
 
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 64m
+    depends_on:
+      webhook:
+        condition: service_healthy
+
 volumes:
   postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

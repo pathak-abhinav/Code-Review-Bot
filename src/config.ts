@@ -32,6 +32,13 @@ export const config = {
   ),
   maxChunksPerPr: parseInt(optional("MAX_CHUNKS_PER_PR", "50"), 10),
   llmChunkConcurrency: parseInt(optional("LLM_CHUNK_CONCURRENCY", "4"), 10),
+  workerConcurrency: parseInt(optional("WORKER_CONCURRENCY", "2"), 10),
+  // Unset = Semgrep's default (one job per CPU core)
+  semgrepJobs: process.env.SEMGREP_JOBS
+    ? parseInt(process.env.SEMGREP_JOBS, 10)
+    : undefined,
+  // 0 = no limit (Semgrep's default)
+  semgrepMaxMemoryMb: parseInt(optional("SEMGREP_MAX_MEMORY_MB", "0"), 10),
   jobTimeoutMs: parseInt(optional("JOB_TIMEOUT_MS", "600000"), 10),
 };
 
