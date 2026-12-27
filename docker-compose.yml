@@ -8,7 +8,7 @@ services:
       POSTGRES_DB: reviewbot
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    mem_limit: 200m
+    mem_limit: 150m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U reviewbot -d reviewbot"]
       interval: 5s
@@ -42,7 +42,7 @@ services:
     # Only reachable inside the compose network; Caddy is the public entry point
     expose:
       - "3000"
-    mem_limit: 200m
+    mem_limit: 150m
     env_file: .env
     environment:
       DATABASE_URL: postgresql://reviewbot:${POSTGRES_PASSWORD}@postgres:5432/reviewbot
@@ -66,7 +66,7 @@ services:
       retries: 3
       start_period: 15s
     # Semgrep runs as a child process inside this container, so it counts toward the cap
-    mem_limit: 400m
+    mem_limit: 500m
     env_file: .env
     environment:
       DATABASE_URL: postgresql://reviewbot:${POSTGRES_PASSWORD}@postgres:5432/reviewbot
