@@ -72,6 +72,8 @@ services:
       DATABASE_URL: postgresql://reviewbot:${POSTGRES_PASSWORD}@postgres:5432/reviewbot
       REDIS_URL: redis://redis:6379
       NODE_OPTIONS: --max-old-space-size=192
+      # The image's pinned semgrep; overrides any host path in .env
+      SEMGREP_PATH: semgrep
     depends_on:
       postgres:
         condition: service_healthy
